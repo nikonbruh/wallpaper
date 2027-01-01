@@ -117,19 +117,25 @@ def render(today: dt.date, model: str = "iphone_16_pro_max") -> Image.Image:
     return img.resize((W, H), Image.LANCZOS)
 
 
-def today_in(tz: str) -> dt.date:
-    return dt.datetime.now(ZoneInfo(tz)).date()
+def target_date(tz: str, shift_hours: float = 0, now: dt.datetime | None = None) -> dt.date:
+    """На какой день рисовать. Сдвиг 12 часов: после полудня уже рисуем завтра,
+    чтобы картинка ждала телефон к 04:00, даже если GitHub запустил нас с опозданием"""
+    now = now or dt.datetime.now(ZoneInfo(tz))
+    return (now + dt.timedelta(hours=shift_hours)).date()
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--date", help="ГГГГ-ММ-ДД, по умолчанию сегодня")
     p.add_argument("--tz", default=os.getenv("WALLPAPER_TZ", "America/Sao_Paulo"))
+    p.add_argument("--shift-hours", type=float,
+                   default=float(os.getenv("WALLPAPER_SHIFT_HOURS", "0")),
+                   help="на сколько часов вперёд смотреть при выборе дня")
     p.add_argument("--model", default=os.getenv("WALLPAPER_MODEL", "iphone_16_pro_max"))
     p.add_argument("--out", default="wallpaper.png")
     a = p.parse_args()
 
-    day = dt.date.fromisoformat(a.date) if a.date else today_in(a.tz)
+    day = dt.date.fromisoformat(a.date) if a.date else target_date(a.tz, a.shift_hours)
     render(day, a.model).save(a.out, optimize=True)
     print(f"{a.out}: {day} ({a.model})")
 

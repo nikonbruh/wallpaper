@@ -2,8 +2,9 @@ name: Обновить заставку
 
 on:
   schedule:
-    - cron: "17 3 * * *"   # 00:17 по Сан-Паулу
-    - cron: "47 5 * * *"   # 02:47, запасной запуск, если первый не случился
+    # GitHub запускает расписание с опозданием на часы, поэтому попыток много,
+    # а после 12:00 рисуется уже завтрашний день (WALLPAPER_SHIFT_HOURS)
+    - cron: "17 */2 * * *"
   workflow_dispatch:        # ручной запуск кнопкой Run workflow
   push:
     branches: [main]
@@ -23,8 +24,14 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      WALLPAPER_TZ: America/Sao_Paulo
+      WALLPAPER_MODEL: iphone_16_pro_max
+      WALLPAPER_SHIFT_HOURS: "12"
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # свежий main, если запуски встали в очередь
 
       - uses: actions/setup-python@v6
         with:
@@ -34,9 +41,6 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Нарисовать заставку
-        env:
-          WALLPAPER_TZ: America/Sao_Paulo
-          WALLPAPER_MODEL: iphone_16_pro_max
         run: python wallpaper.py --out wallpaper.png
 
       - name: Сохранить в репозиторий
@@ -50,6 +54,6 @@ jobs:
             echo "Картинка не изменилась"
             exit 0
           fi
-          out=$(git commit -q -m "Заставка на $(TZ=America/Sao_Paulo date +%F)" 2>&1) || fail "git commit" "$out"
+          out=$(git commit -q -m "Заставка на $(TZ=$WALLPAPER_TZ date -d "+$WALLPAPER_SHIFT_HOURS hours" +%F)" 2>&1) || fail "git commit" "$out"
           out=$(git push origin HEAD:main 2>&1) || fail "git push" "$out"
           echo "Готово"
