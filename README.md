@@ -6,7 +6,7 @@
 
 ## Как это работает
 
-- Каждую ночь GitHub Actions запускает `wallpaper.py` и кладёт свежую `wallpaper.png` в этот репозиторий (в 00:17 по Сан-Паулу и запасной запуск в 02:47)
+- GitHub Actions каждые 2 часа запускает `wallpaper.py`. После 12:00 по Сан-Паулу рисуется уже завтрашний день, поэтому к ночи свежая `wallpaper.png` лежит в репозитории, даже если GitHub опоздал с запуском на несколько часов
 - Быстрая команда на iPhone в 04:00 скачивает картинку и ставит её на экран блокировки
 - Сервер не нужен, всё бесплатно
 
@@ -23,6 +23,7 @@ https://raw.githubusercontent.com/nikonbruh/wallpaper/main/wallpaper.png
 В `.github/workflows/wallpaper.yml`:
 
 - `WALLPAPER_TZ`: часовой пояс, по нему считается «сегодня» (по умолчанию `America/Sao_Paulo`)
+- `WALLPAPER_SHIFT_HOURS`: на сколько часов вперёд смотреть при выборе дня (12 значит, что после полудня рисуется завтра)
 - `WALLPAPER_MODEL`: модель iPhone, список в `MODELS` в `wallpaper.py` (по умолчанию `iphone_16_pro_max`)
 
 Цвета и раскладка в начале `wallpaper.py`
